@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Code Formatter - One Code Per Line</title>
+  <style>
+    :root {
+      --bg: #0f1220;
+      --panel: #151a2b;
+      --panel-2: #1c2339;
+      --text: #e8ecf3;
+      --muted: #a9b3c7;
+      --accent: #6fd1ff;
+      --accent-2: #7ef7c5;
+      --danger: #ff6b6b;
+      --ok: #79ffa8;
+      --border: #2b3453;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+      margin: 0;
+      background: radial-gradient(1200px 800px at 10% -10%, #23304f 0%, transparent 60%),
+                  radial-gradient(1000px 600px at 110% 0%, #17324a 0%, transparent 60%),
+                  var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Noto Sans", "Apple Color Emoji","Segoe UI Emoji", "Segoe UI Symbol";
+      line-height: 1.5;
+    }
+    .container {
+      max-width: 1100px;
+      margin: 20px auto;
+      padding: 0 16px;
+    }
+    header {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+    h1 {
+      font-size: 1.2rem;
+      margin: 0;
+      letter-spacing: .3px;
+    }
+    .panel {
+      background: linear-gradient(180deg, var(--panel), var(--panel-2));
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px) {
+      .grid {
+        grid-template-columns: 1fr 1fr;
+      }
+      .container {
+        margin: 40px auto;
+      }
+      header {
+        flex-direction: row;
+        text-align: left;
+      }
+      h1 {
+        font-size: 1.5rem;
+      }
+    }
+    .section {
+      padding: 16px;
+    }
+    label {
+      display: block;
+      font-size: .95rem;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 200px;
+      resize: vertical;
+      background: #0c1020;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.4;
+      outline: none;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      align-items: center;
+      margin: 12px 0 6px;
+    }
+    .control {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #0c1226;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: .93rem;
+      color: var(--text);
+    }
+    .control input[type="checkbox"] {
+      width: 18px; height: 18px;
+      accent-color: var(--accent);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    button {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: #111834;
+      color: var(--text);
+      padding: 10px 14px;
+      font-size: .95rem;
+      cursor: pointer;
+      transition: transform .05s ease, border-color .2s ease;
+    }
+    button:hover { border-color: var(--accent); }
+    button:active { transform: translateY(1px); }
+    .btn-primary { background: linear-gradient(180deg, #142351, #0f1b42); }
+    .btn-accent { background: linear-gradient(180deg, #0f2b2a, #0c2221); }
+    .btn-danger { background: linear-gradient(180deg, #3a1319, #2a0e12); }
+    .small {
+      font-size: .85rem;
+      color: var(--muted);
+    }
+    .stats {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: .92rem;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #101831;
+      border: 1px solid var(--border);
+    }
+    .output {
+      white-space: pre-wrap;
+      overflow: auto;
+      min-height: 200px;
+      background: #0c1020;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      font-size: 14px;
+      line-height: 1.4;
+    }
+    footer {
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: .86rem;
+      text-align: center;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      background: #121a34;
+      color: var(--accent-2);
+      font-weight: 600;
+    }
+    .brand svg { width: 18px; height: 18px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand" title="Code Formatter">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M8 17l-4-5 4-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M16 7l4 5-4 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M10 20l4-16" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Code Formatter
+      </div>
+      <h1>One code per line — paste and organize</h1>
+    </header>
+
+    <div class="panel">
+      <div class="grid section">
+        <section>
+          <label for="input">Input (Paste your messy code here)</label>
+          <textarea id="input" placeholder="Example: 9AMS986R50002, 9AMS986R50124  9AMS986R50133
+9AMS986R50138; 9AMS986R50147 | 9AMS986R50154"></textarea>
+
+          <div class="controls">
+            <label class="control"><input type="checkbox" id="dedupe" checked /> Remove Duplicates</label>
+            <label class="control"><input type="checkbox" id="sort" checked /> Sort (A→Z, 0→9)</label>
+            <label class="control"><input type="checkbox" id="uppercase" /> All UPPERCASE</label>
+            <label class="control"><input type="checkbox" id="keepEmpty" /> Keep Empty Lines</label>
+          </div>
+
+          <div class="btn-row">
+            <button class="btn-primary" id="formatBtn">Format ⏎</button>
+            <button class="btn-accent" id="copyBtn" title="Copy to clipboard">Copy 📋</button>
+            <button id="downloadBtn" title="Download as TXT">Download ⤓</button>
+            <button class="btn-danger" id="clearBtn">Clear 🧹</button>
+          </div>
+
+          <div class="stats">
+            <div class="pill" id="statInput">Input: 0</div>
+            <div class="pill" id="statOutput">Output: 0</div>
+            <div class="pill" id="statUnique">Unique: 0</div>
+          </div>
+          <p class="small">Splitter: Comma, space, tab, newline, semicolon, pipe—it handles them all.</p>
+        </section>
+
+        <section>
+          <label for="output">Output (One code per line)</label>
+          <pre id="output" class="output" aria-live="polite"></pre>
+        </section>
+      </div>
+    </div>
+
+    <footer>
+      <p>Made to organize your work 💙 — <span class="small">Copy/download the result.</span></p>
+      <p>&copy; 2024 ramjan khan, Whatsapp:01891966865</p>
+    </footer>
+  </div>
+
+  <script>
+    const $ = (s) => document.querySelector(s);
+
+    const input = $('#input');
+    const output = $('#output');
+    const dedupe = $('#dedupe');
+    const sortCb = $('#sort');
+    const uppercase = $('#uppercase');
+    const keepEmpty = $('#keepEmpty');
+
+    const statInput = $('#statInput');
+    const statOutput = $('#statOutput');
+    const statUnique = $('#statUnique');
+
+    const formatBtn = $('#formatBtn');
+    const copyBtn = $('#copyBtn');
+    const downloadBtn = $('#downloadBtn');
+    const clearBtn = $('#clearBtn');
+
+    function tokenize(raw) {
+      // Split by any comma/space/tab/newline/semicolon/pipe
+      const parts = raw
+        .split(/[\s,;|]+/g)
+        .map(s => s.trim())
+        .filter(Boolean); // Remove empty
+      return parts;
+    }
+
+    function normalizeToken(tok) {
+      return uppercase.checked ? tok.toUpperCase() : tok;
+    }
+
+    function formatNow() {
+      const raw = input.value || '';
+      const tokens = tokenize(raw).map(normalizeToken);
+
+      // User Stats
+      statInput.textContent = `Input: ${raw.length ? tokenize(raw).length : 0}`;
+
+      let items = tokens;
+
+      // Remove Duplicates
+      let uniqueItems = items;
+      if (dedupe.checked) {
+        uniqueItems = Array.from(new Map(items.map(x => [x, true])).keys());
+      }
+
+      // Sort Option
+      if (sortCb.checked) {
+        uniqueItems.sort((a, b) => a.localeCompare(b, 'en', { numeric: true, sensitivity: 'base' }));
+      }
+
+      // Prepare output (1 per line)
+      const text = uniqueItems.join('\n');
+
+      // Show output
+      output.textContent = text;
+
+      // Update Stats
+      statOutput.textContent = `Output: ${text ? text.split('\n').filter(Boolean).length : 0}`;
+      statUnique.textContent = `Unique: ${new Set(tokens).size}`;
+    }
+
+    function copyToClipboard() {
+      const text = output.textContent;
+      if (!text) {
+        alert('Nothing to copy!');
+        return;
+      }
+      navigator.clipboard.writeText(text).then(() => {
+        copyBtn.textContent = 'Copied ✅';
+        setTimeout(() => (copyBtn.textContent = 'Copy 📋'), 1300);
+      }).catch(() => {
+        // Fallback
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); } catch (e) {}
+        document.body.removeChild(ta);
+      });
+    }
+
+    function downloadTxt() {
+      const text = output.textContent || '';
+      const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const fileName = `codes_${new Date().toISOString().slice(0,19).replace(/[:T]/g,'-')}.txt`;
+      a.href = url;
+      a.download = fileName;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function clearAll() {
+      input.value = '';
+      output.textContent = '';
+      statInput.textContent = 'Input: 0';
+      statOutput.textContent = 'Output: 0';
+      statUnique.textContent = 'Unique: 0';
+      uppercase.checked = false;
+      dedupe.checked = true;
+      sortCb.checked = true;
+      keepEmpty.checked = false;
+      input.focus();
+    }
+
+    // Live update (300ms after typing)
+    let typingTimer = null;
+    input.addEventListener('input', () => {
+      clearTimeout(typingTimer);
+      typingTimer = setTimeout(formatNow, 300);
+    });
+
+    // Reformat instantly on option change
+    [dedupe, sortCb, uppercase, keepEmpty].forEach(cb => cb.addEventListener('change', formatNow));
+
+    // Buttons
+    formatBtn.addEventListener('click', formatNow);
+    copyBtn.addEventListener('click', copyToClipboard);
+    downloadBtn.addEventListener('click', downloadTxt);
+    clearBtn.addEventListener('click', clearAll);
+
+    // Demo data (your provided list)
+    input.value = `9AMS986R50002, 9AMS986R50124, 9AMS986R50133
+9AMS986R50138, 9AMS986R50147, 9AMS986R50154
+9AMS986R50156, 9AMS986R50295, 9AMS986R50302`;
+    formatNow();
+  </script>
+</body>
+</html>
